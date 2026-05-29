@@ -1,0 +1,64 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+*.pub-cache/
+pubspec.lock
+build/
+.fvm/
+.env
+
+# iOS
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+
+# Android
+android/.gradle/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/app/.dart_tool/
+*.apk
+*.aar
+*.zip
+*.jks
+*.keystore
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.o
+*.so
+*.a
+*.dylib
+
+# Firebase
+lib/firebase_options.dart.backup
+
+# Local env
+.env.local
+.env.*.local
+
+# Generated files
+.generated/
+generated/
+
+# Misc
+.dart_tool/
+.packages
+pubspec.lock

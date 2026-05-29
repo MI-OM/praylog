@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    function isAuth() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    function isPublic(doc) {
+      return doc.data.visibility == 'public';
+    }
+
+    // ── Users ─────────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read:  if isAuth() && isOwner(userId);
+      allow write: if isAuth() && isOwner(userId);
+    }
+
+    // ── Prayers ────────────────────────────────────────────────────────────────
+    match /prayers/{prayerId} {
+      // Owner can always read and write their own prayers
+      allow read, delete: if isAuth() && isOwner(resource.data.userId);
+
+      // Create — must be authenticated and userId must match auth uid
+      allow create: if isAuth()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.personName.size() > 0;
+
+      // Update own prayer — full update
+      allow update: if isAuth() && isOwner(resource.data.userId);
+
+      // Public prayers — other authenticated users can read & like/pray
+      allow read: if isAuth() && isPublic(resource);
+
+      // Other users can ONLY update likedBy and prayedBy on public prayers
+      allow update: if isAuth()
+        && isPublic(resource)
+        && !isOwner(resource.data.userId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['likedBy', 'prayedBy', 'subscribers']);
+    }
+  }
+}
